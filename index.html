@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบบริหารจัดการครุภัณฑ์ | วิทยาลัยเทคนิคนครนายก</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        },
+                        teal: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Circular logo crop */
+        .ntc-logo-img {
+            object-fit: cover;
+            border-radius: 9999px;
+            background: #ffffff;
+        }
+
+        /* Print Styles */
+        @media print {
+            #sidebar, #top-header, .no-print, #toast-container { display: none !important; }
+            #main-content { margin-left: 0 !important; padding: 0 !important; width: 100% !important; }
+            body { background: #ffffff !important; }
+            .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Hidden file input for clicking logo to upload image -->
+    <input type="file" id="logo-file-input" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+
+    <!-- ==================== AUTH VIEW ==================== -->
+    <div id="auth-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-navy-950 via-navy-900 to-teal-900">
+        <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl shadow-2xl overflow-hidden">
+            <!-- Left Branding Panel -->
+            <div class="lg:col-span-5 bg-navy-900 text-white p-8 flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -top-16 -right-16 w-48 h-48 bg-teal-600/20 rounded-full blur-2xl"></div>
+                <div class="absolute -bottom-16 -left-16 w-48 h-48 bg-teal-500/20 rounded-full blur-2xl"></div>
+
+                <div class="relative z-10 text-center lg:text-left">
+                    <div class="flex justify-center lg:justify-start mb-5">
+                        <div class="relative group cursor-pointer" onclick="document.getElementById('logo-file-input').click()" title="คลิกเพื่อเปลี่ยนรูปโลโก้วิทยาลัย">
+                            <img src="logo-ntc_2.jpg" alt="โลโก้วิทยาลัยเทคนิคนครนายก"
+                                 class="ntc-logo-img w-24 h-24 ring-4 ring-teal-500/40 shadow-xl mx-auto"
+                                 onerror="this.onerror=null; this.src='https://placehold.co/200x200/7f1d1d/facc15?text=NTC';">
+                            <div class="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-xs text-white font-medium">
+                                <i class="fa-solid fa-camera mr-1"></i> เปลี่ยนรูป
+                            </div>
+                        </div>
+                    </div>
+                    <h1 class="text-2xl font-bold leading-snug">ระบบบริหารจัดการครุภัณฑ์</h1>
+                    <p class="text-teal-400 font-medium mt-1">งานพัสดุ ฝ่ายบริหารทรัพยากร</p>
+                    <p class="text-slate-300 text-sm mt-1">วิทยาลัยเทคนิคนครนายก</p>
+                </div>
+
+                <div class="relative z-10 mt-8 space-y-3 text-sm text-slate-300">
+                    <div class="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10">
+                        <i class="fa-solid fa-shield-halved text-teal-400 text-lg"></i>
+                        <span>แยกสิทธิ์ 3 บทบาท: แอดมิน / เจ้าหน้าที่พัสดุ / อาจารย์</span>
+                    </div>
+                    <div class="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10">
+                        <i class="fa-solid fa-file-excel text-teal-400 text-lg"></i>
+                        <span>รองรับนำเข้าไฟล์ตาราง Excel (.xlsx, .csv)</span>
+                    </div>
+                    <div class="flex items-center gap-3 bg-white/5 p-3 rounded-xl border border-white/10">
+                        <i class="fa-solid fa-chart-pie text-teal-400 text-lg"></i>
+                        <span>กราฟสรุปสถิติ ตรวจนับ แจ้งซ่อม และจำหน่ายครบวงจร</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Form Panel -->
+            <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+                <!-- Toggle Login / Register -->
+                <div class="flex bg-slate-100 p-1 rounded-xl mb-6">
+                    <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2.5 text-sm font-semibold rounded-lg bg-white text-navy-900 shadow-sm transition">
+                        <i class="fa-solid fa-right-to-bracket mr-1.5"></i> เข้าสู่ระบบ
+                    </button>
+                    <button id="tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-500 hover:text-navy-900 transition">
+                        <i class="fa-solid fa-user-plus mr-1.5"></i> สมัครเข้าใช้งาน
+                    </button>
+                </div>
+
+                <!-- Role Selector -->
+                <div class="mb-5">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">เลือกบทบาทผู้ใช้งาน</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" data-role="admin" onclick="selectAuthRole('admin')"
+                                class="role-btn py-2.5 px-2 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-700 text-xs sm:text-sm font-semibold flex flex-col items-center gap-1 transition">
+                            <i class="fa-solid fa-user-shield text-base"></i>
+                            <span>แอดมินระบบ</span>
+                        </button>
+                        <button type="button" data-role="staff" onclick="selectAuthRole('staff')"
+                                class="role-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 text-xs sm:text-sm font-semibold flex flex-col items-center gap-1 transition">
+                            <i class="fa-solid fa-boxes-stacked text-base"></i>
+                            <span>เจ้าหน้าที่พัสดุ</span>
+                        </button>
+                        <button type="button" data-role="teacher" onclick="selectAuthRole('teacher')"
+                                class="role-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 text-xs sm:text-sm font-semibold flex flex-col items-center gap-1 transition">
+                            <i class="fa-solid fa-chalkboard-user text-base"></i>
+                            <span>อาจารย์/บุคลากร</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Login Form -->
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">อีเมล (Email)</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="email" id="login-email" required placeholder="name@ntc.ac.th"
+                                   class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">รหัสผ่าน</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="password" id="login-password" required placeholder="กรอกรหัสผ่าน"
+                                   class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold shadow-md shadow-teal-600/20 transition">
+                        เข้าสู่ระบบ
+                    </button>
+
+                    <!-- Quick Demo Login -->
+                    <div class="pt-4 border-t border-slate-200">
+                        <p class="text-xs text-slate-500 text-center mb-2.5 font-medium">เข้าสู่ระบบด่วนสำหรับทดสอบ (Quick Demo)</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="quickLogin('admin')" class="py-2 px-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+                                <i class="fa-solid fa-bolt mr-1"></i> แอดมิน
+                            </button>
+                            <button type="button" onclick="quickLogin('staff')" class="py-2 px-2 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-semibold transition">
+                                <i class="fa-solid fa-bolt mr-1"></i> พัสดุ
+                            </button>
+                            <button type="button" onclick="quickLogin('teacher')" class="py-2 px-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold transition">
+                                <i class="fa-solid fa-bolt mr-1"></i> อาจารย์
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Register Form -->
+                <form id="register-form" onsubmit="handleRegister(event)" class="space-y-3 hidden">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">ชื่อ-นามสกุล</label>
+                            <input type="text" id="reg-name" required placeholder="เช่น นายสมชาย ใจดี"
+                                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">อีเมล (Email)</label>
+                            <input type="email" id="reg-email" required placeholder="user@ntc.ac.th"
+                                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Admin / Staff Secret Code Field -->
+                    <div id="reg-verify-fields" class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <label class="block text-xs font-semibold text-slate-600" id="reg-code-label">รหัสยืนยันสิทธิ์ (สำหรับแอดมิน: VEC-ADMIN)</label>
+                        <input type="text" id="reg-verify-code" placeholder="กรอกรหัสยืนยันสิทธิ์หน่วยงาน"
+                               class="w-full px-3.5 py-2 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm">
+                    </div>
+
+                    <!-- Teacher Department Field -->
+                    <div id="reg-teacher-fields" class="hidden">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">แผนกวิชา / งานในฝ่ายที่สังกัด</label>
+                        <select id="reg-dept" class="dept-select w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm"></select>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">รหัสผ่าน</label>
+                            <input type="password" id="reg-password" required minlength="4" placeholder="อย่างน้อย 4 ตัวอักษร"
+                                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">ยืนยันรหัสผ่าน</label>
+                            <input type="password" id="reg-password-confirm" required minlength="4" placeholder="กรอกรหัสผ่านอีกครั้ง"
+                                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold shadow-md transition">
+                        สมัครเข้าใช้งาน
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP VIEW ==================== -->
+    <div id="app-view" class="hidden min-h-screen flex">
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-navy-900 text-white flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+            <!-- Brand -->
+            <div class="p-4 border-b border-white/10 flex items-center gap-3">
+                <img src="logo-ntc_2.jpg" alt="โลโก้"
+                     onclick="document.getElementById('logo-file-input').click()"
+                     title="คลิกเพื่อเปลี่ยนรูปโลโก้"
+                     class="ntc-logo-img w-11 h-11 ring-2 ring-teal-500/50 cursor-pointer shrink-0"
+                     onerror="this.onerror=null; this.src='https://placehold.co/100x100/7f1d1d/facc15?text=NTC';">
+                <div class="min-w-0">
+                    <h2 class="font-bold text-sm leading-tight truncate">งานพัสดุและครุภัณฑ์</h2>
+                    <p class="text-[11px] text-teal-400 truncate">วิทยาลัยเทคนิคนครนายก</p>
+                </div>
+            </div>
+
+            <!-- Role Badge -->
+            <div class="px-4 py-3 border-b border-white/10">
+                <div id="sidebar-role-badge" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-teal-600/20 text-teal-300 border border-teal-500/30 text-center">
+                    แอดมินระบบ
+                </div>
+            </div>
+
+            <!-- Dynamic Nav Menu -->
+            <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3 space-y-1"></nav>
+
+            <!-- Logout -->
+            <div class="p-3 border-t border-white/10">
+                <button onclick="logout()" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white/5 hover:bg-rose-600 text-slate-300 hover:text-white text-sm font-medium transition">
+                    <i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div id="main-content" class="flex-1 flex flex-col min-w-0">
+            <!-- Top Header -->
+            <header id="top-header" class="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    <h1 id="page-title" class="text-lg sm:text-xl font-bold text-navy-900 truncate">หน้าหลัก (Dashboard)</h1>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <!-- Notification Bell -->
+                    <button onclick="handleNotificationClick()" class="relative p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition" title="รายการรอดำเนินการ">
+                        <i class="fa-solid fa-bell text-lg"></i>
+                        <span id="header-notif-dot" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                    </button>
+                    <!-- User Info -->
+                    <div class="hidden sm:flex flex-col text-right leading-tight">
+                        <span id="header-user-name" class="text-sm font-semibold text-navy-900">-</span>
+                        <span id="header-user-email" class="text-[11px] text-slate-500">-</span>
+                    </div>
+                    <div class="w-9 h-9 rounded-full bg-teal-600 text-white font-bold flex items-center justify-center text-sm shrink-0" id="header-user-avatar">A</div>
+                </div>
+            </header>
+
+            <!-- Dynamic Views Container -->
+            <main class="flex-1 p-4 sm:p-6 space-y-6">
+
+                <!-- 1. ADMIN / STAFF DASHBOARD -->
+                <section id="view-dashboard" class="app-section hidden space-y-6">
+                    <!-- Stat Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">ครุภัณฑ์ทั้งหมด</p>
+                                <p id="stat-total-assets" class="text-2xl font-bold text-navy-900 mt-1">0</p>
+                                <p id="stat-total-units" class="text-xs text-teal-600 mt-0.5">0 หน่วยรวม</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-boxes-stacked"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">รายการเบิก-ยืมวันนี้</p>
+                                <p id="stat-borrow-today" class="text-2xl font-bold text-navy-900 mt-1">0</p>
+                                <p class="text-xs text-slate-500 mt-0.5">คำขอเบิก/ยืมทั้งหมด</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-hand-holding-hand"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">รอดำเนินการ</p>
+                                <p id="stat-pending" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+                                <p class="text-xs text-slate-500 mt-0.5">เบิก-ยืม / แจ้งซ่อม / รอตรวจ</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-medium text-slate-500">มูลค่ารวมครุภัณฑ์</p>
+                                <p id="stat-total-value" class="text-2xl font-bold text-navy-900 mt-1">฿0</p>
+                                <p class="text-xs text-emerald-600 mt-0.5">เฉพาะรายการในทะเบียน</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-baht-sign"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <h3 class="text-sm font-bold text-navy-900 mb-3"><i class="fa-solid fa-chart-pie text-teal-600 mr-2"></i>สัดส่วนสถานะครุภัณฑ์</h3>
+                            <div class="h-64 flex items-center justify-center">
+                                <canvas id="statusChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <h3 class="text-sm font-bold text-navy-900 mb-3"><i class="fa-solid fa-chart-column text-teal-600 mr-2"></i>จำนวนครุภัณฑ์แยกตามหมวดหมู่</h3>
+                            <div class="h-64">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Filter Table -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <h3 class="font-bold text-navy-900"><i class="fa-solid fa-magnifying-glass text-teal-600 mr-2"></i>ค้นหาครุภัณฑ์ด่วน</h3>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="openImportModal()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                                    <i class="fa-solid fa-file-excel mr-1"></i> นำเข้า Excel/CSV
+                                </button>
+                                <button onclick="openAssetModal()" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition">
+                                    <i class="fa-solid fa-plus mr-1"></i> เพิ่มรายการ
+                                </button>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-slate-50 border-b border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <input type="text" id="dash-search" oninput="renderDashboardTable()" placeholder="ค้นหารหัส หรือชื่อครุภัณฑ์..."
+                                   class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <select id="dash-filter-cat" onchange="renderDashboardTable()" class="cat-filter px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+                            <select id="dash-filter-status" onchange="renderDashboardTable()" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                <option value="">ทุกสถานะ</option>
+                                <option value="ใช้งานได้ดี">ใช้งานได้ดี</option>
+                                <option value="รอการตรวจสภาพ">รอการตรวจสภาพ</option>
+                                <option value="ชำรุด/รอจำหน่าย">ชำรุด/รอจำหน่าย</option>
+                            </select>
+                            <select id="dash-filter-dept" onchange="renderDashboardTable()" class="dept-filter px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+                                    <tr>
+                                        <th class="px-4 py-3">รหัสครุภัณฑ์</th>
+                                        <th class="px-4 py-3">ชื่อรายการ</th>
+                                        <th class="px-4 py-3">หมวดหมู่</th>
+                                        <th class="px-4 py-3 text-center">จำนวน</th>
+                                        <th class="px-4 py-3 text-right">ราคา/หน่วย</th>
+                                        <th class="px-4 py-3 text-center">สถานะ</th>
+                                        <th class="px-4 py-3">สถานที่/แผนก</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dash-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. ASSETS REGISTRY -->
+                <section id="view-assets" class="app-section hidden space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-navy-900">ทะเบียนพัสดุ / ครุภัณฑ์ทั้งหมด</h3>
+                                <p class="text-xs text-slate-500">จัดการ เพิ่ม แก้ไข ลบ และนำเข้าข้อมูลจากตาราง Excel/CSV</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="downloadExcelTemplate()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                                    <i class="fa-solid fa-download mr-1"></i> ไฟล์ต้นแบบ
+                                </button>
+                                <button onclick="openImportModal()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                                    <i class="fa-solid fa-file-import mr-1"></i> นำเข้า Excel/CSV
+                                </button>
+                                <button onclick="openAssetModal()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition">
+                                    <i class="fa-solid fa-plus mr-1"></i> เพิ่มครุภัณฑ์ใหม่
+                                </button>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-slate-50 border-b border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <input type="text" id="assets-search" oninput="renderAssetsTable()" placeholder="ค้นหารหัส ชื่อ หรือสถานที่..."
+                                   class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <select id="assets-filter-cat" onchange="renderAssetsTable()" class="cat-filter px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"></select>
+                            <select id="assets-filter-dept" onchange="renderAssetsTable()" class="dept-filter px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"></select>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+                                    <tr>
+                                        <th class="px-4 py-3">รหัส</th>
+                                        <th class="px-4 py-3">ชื่อรายการ</th>
+                                        <th class="px-4 py-3">หมวดหมู่</th>
+                                        <th class="px-4 py-3 text-center">จำนวน</th>
+                                        <th class="px-4 py-3 text-right">ราคา/หน่วย</th>
+                                        <th class="px-4 py-3 text-center">สถานะ</th>
+                                        <th class="px-4 py-3">สถานที่/แผนก</th>
+                                        <th class="px-4 py-3 text-center">จัดการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="assets-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. BORROW / RETURN -->
+                <section id="view-borrow" class="app-section hidden space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-100">
+                            <h3 class="font-bold text-navy-900">รายการคำขอเบิก-จ่าย / ยืม-คืนครุภัณฑ์</h3>
+                            <p class="text-xs text-slate-500">ตรวจสอบคำขอจากอาจารย์และบุคลากร อนุมัติ ไม่อนุมัติ หรือบันทึกการคืน</p>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+                                    <tr>
+                                        <th class="px-4 py-3">วันที่ยื่น</th>
+                                        <th class="px-4 py-3">ผู้ขอ / แผนก</th>
+                                        <th class="px-4 py-3">รายการ</th>
+                                        <th class="px-4 py-3 text-center">จำนวน</th>
+                                        <th class="px-4 py-3">กำหนดยืม-คืน</th>
+                                        <th class="px-4 py-3 text-center">สถานะ</th>
+                                        <th class="px-4 py-3 text-center">ดำเนินการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="borrow-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. RECEIVE NEW ASSET -->
+                <section id="view-receive" class="app-section hidden">
+                    <div class="max-w-3xl bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-3 border-b border-slate-100">
+                            <div>
+                                <h3 class="font-bold text-navy-900 text-lg">รับเข้าพัสดุ / ขึ้นทะเบียนครุภัณฑ์ใหม่</h3>
+                                <p class="text-xs text-slate-500">กรอกข้อมูลเพื่อเพิ่มรายการเข้าสู่ทะเบียนครุภัณฑ์ทันที</p>
+                            </div>
+                            <button onclick="openImportModal()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+                                <i class="fa-solid fa-file-excel mr-1"></i> นำเข้าหลายรายการ (Excel)
+                            </button>
+                        </div>
+                        <form id="receive-form" onsubmit="handleReceiveSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">รหัสครุภัณฑ์ *</label>
+                                <input type="text" id="rec-code" required placeholder="เช่น คร.69-0201"
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">หมวดหมู่ *</label>
+                                <select id="rec-category" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                                    <option value="ครุภัณฑ์คอมพิวเตอร์">ครุภัณฑ์คอมพิวเตอร์</option>
+                                    <option value="ครุภัณฑ์ไฟฟ้าและวิทยุ">ครุภัณฑ์ไฟฟ้าและวิทยุ</option>
+                                    <option value="ครุภัณฑ์สำนักงาน">ครุภัณฑ์สำนักงาน</option>
+                                    <option value="ครุภัณฑ์การศึกษา">ครุภัณฑ์การศึกษา</option>
+                                    <option value="ครุภัณฑ์โรงงาน">ครุภัณฑ์โรงงาน</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-sm font-medium text-slate-700 mb-1">ชื่อรายการครุภัณฑ์ *</label>
+                                <input type="text" id="rec-name" required placeholder="เช่น เครื่องคอมพิวเตอร์ตั้งโต๊ะ All-in-One"
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">จำนวน *</label>
+                                <input type="number" id="rec-qty" required min="1" value="1"
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">หน่วยนับ *</label>
+                                <input type="text" id="rec-unit" required value="เครื่อง"
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">ราคาต่อหน่วย (บาท) *</label>
+                                <input type="number" id="rec-price" required min="0" value="0"
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">สถานที่จัดเก็บ / แผนก / งานในฝ่าย *</label>
+                                <input type="text" id="rec-location" list="dept-datalist" required placeholder="เลือกหรือพิมพ์ชื่อแผนก/ห้อง"
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            </div>
+                            <div class="sm:col-span-2 pt-2">
+                                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold shadow-sm transition">
+                                    <i class="fa-solid fa-save mr-1.5"></i> บันทึกรับเข้าทะเบียน
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 5. INSPECTION PENDING (รอการตรวจสภาพ) -->
+                <section id="view-inspection" class="app-section hidden space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                            <div>
+                                <h3 class="font-bold text-navy-900"><i class="fa-solid fa-stethoscope text-amber-500 mr-2"></i>รายการรอการตรวจสภาพ</h3>
+                                <p class="text-xs text-slate-500">ตรวจสอบสภาพและยืนยันผลเป็น "ใช้งานได้ดี" หรือส่งต่อไป "ชำรุด/รอจำหน่าย"</p>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+                                    <tr>
+                                        <th class="px-4 py-3">รหัส</th>
+                                        <th class="px-4 py-3">ชื่อรายการ</th>
+                                        <th class="px-4 py-3">สถานที่/แผนก</th>
+                                        <th class="px-4 py-3 text-center">จำนวน</th>
+                                        <th class="px-4 py-3 text-center">บันทึกผลตรวจสภาพ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inspection-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. ANNUAL AUDIT -->
+                <section id="view-audit" class="app-section hidden space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-navy-900">ความคืบหน้าการตรวจนับครุภัณฑ์ประจำปี</h3>
+                            <span id="audit-progress-text" class="text-sm font-bold text-teal-600">0% (0/0)</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="audit-progress-bar" class="h-full bg-teal-600 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+                                    <tr>
+                                        <th class="px-4 py-3">รหัส</th>
+                                        <th class="px-4 py-3">ชื่อรายการ</th>
+                                        <th class="px-4 py-3">สถานที่/แผนก</th>
+                                        <th class="px-4 py-3 text-center">ปรับสภาพ</th>
+                                        <th class="px-4 py-3 text-center">สถานะการตรวจ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="audit-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 7. REPAIRS MANAGEMENT -->
+                <section id="view-repairs" class="app-section hidden space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-100">
+                            <h3 class="font-bold text-navy-900">รายการแจ้งซ่อมบำรุงครุภัณฑ์</h3>
+                            <p class="text-xs text-slate-500">ติดตามและอัปเดตสถานะการซ่อมบำรุง</p>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+                                    <tr>
+                                        <th class="px-4 py-3">วันที่แจ้ง</th>
+                                        <th class="px-4 py-3">ผู้แจ้ง</th>
+                                        <th class="px-4 py-3">ครุภัณฑ์</th>
+                                        <th class="px-4 py-3">อาการชำรุด</th>
+                                        <th class="px-4 py-3">สถานที่</th>
+                                        <th class="px-4 py-3 text-center">อัปเดตสถานะ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="repairs-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 8. DISPOSAL (จำหน่ายครุภัณฑ์) -->
+                <section id="view-disposal" class="app-section hidden space-y-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-100">
+                            <h3 class="font-bold text-navy-900 text-rose-600"><i class="fa-solid fa-trash-can-arrow-up mr-2"></i>รายการชำรุด / รอจำหน่ายออกจากทะเบียน</h3>
+                            <p class="text-xs text-slate-500">ดึงรายการที่มีสถานะ "ชำรุด/รอจำหน่าย" มาแสดงโดยอัตโนมัติ</p>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+                                    <tr>
+                                        <th class="px-4 py-3">รหัส</th>
+                                        <th class="px-4 py-3">ชื่อรายการ</th>
+                                        <th class="px-4 py-3">สถานที่/แผนก</th>
+                                        <th class="px-4 py-3 text-right">มูลค่าเดิม</th>
+                                        <th class="px-4 py-3 text-center">ดำเนินการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="disposal-pending-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-100">
+                            <h3 class="font-bold text-navy-900"><i class="fa-solid fa-clock-rotate-left text-slate-500 mr-2"></i>ประวัติการจำหน่ายครุภัณฑ์ออกจากทะเบียน</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+                                    <tr>
+                                        <th class="px-4 py-3">เลขที่เอกสาร</th>
+                                        <th class="px-4 py-3">วันที่จำหน่าย</th>
+                                        <th class="px-4 py-3">รหัส / รายการ</th>
+                                        <th class="px-4 py-3">วิธีการจำหน่าย</th>
+                                        <th class="px-4 py-3">เหตุผล</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="disposal-history-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 9. REPORTS -->
+                <section id="view-reports" class="app-section hidden space-y-4">
+                    <div class="bg-white print-card rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-slate-200">
+                            <div>
+                                <h3 class="font-bold text-navy-900 text-lg">รายงานสรุปทะเบียนครุภัณฑ์แยกตามหมวดหมู่</h3>
+                                <p class="text-xs text-slate-500">งานพัสดุ ฝ่ายบริหารทรัพยากร วิทยาลัยเทคนิคนครนายก</p>
+                            </div>
+                            <button onclick="window.print()" class="no-print px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold transition">
+                                <i class="fa-solid fa-print mr-1.5"></i> พิมพ์รายงาน
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left border border-slate-200">
+                                <thead class="bg-navy-900 text-white text-xs uppercase">
+                                    <tr>
+                                        <th class="px-4 py-3">หมวดหมู่ครุภัณฑ์</th>
+                                        <th class="px-4 py-3 text-center">จำนวนรายการ</th>
+                                        <th class="px-4 py-3 text-center">จำนวนหน่วยรวม</th>
+                                        <th class="px-4 py-3 text-right">มูลค่ารวม (บาท)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reports-table-body" class="divide-y divide-slate-200"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 10. TEACHER HOME -->
+                <section id="view-teacher-home" class="app-section hidden space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <p class="text-xs text-slate-500">ครุภัณฑ์พร้อมใช้งาน</p>
+                            <p id="t-stat-ready" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <p class="text-xs text-slate-500">คำขอเบิก-ยืมของฉัน</p>
+                            <p id="t-stat-borrow" class="text-2xl font-bold text-sky-600 mt-1">0</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <p class="text-xs text-slate-500">รายการแจ้งซ่อมของฉัน</p>
+                            <p id="t-stat-repair" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-100">
+                            <h3 class="font-bold text-navy-900">ประวัติคำขอเบิก-ยืมล่าสุดของฉัน</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+                                    <tr>
+                                        <th class="px-4 py-3">วันที่</th>
+                                        <th class="px-4 py-3">รายการ</th>
+                                        <th class="px-4 py-3 text-center">จำนวน</th>
+                                        <th class="px-4 py-3 text-center">สถานะ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="t-home-borrow-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 11. TEACHER ASSETS BROWSE -->
+                <section id="view-teacher-assets" class="app-section hidden space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-4 bg-slate-50 border-b border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <input type="text" id="t-assets-search" oninput="renderTeacherAssets()" placeholder="ค้นหาครุภัณฑ์..."
+                                   class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm">
+                            <select id="t-assets-cat" onchange="renderTeacherAssets()" class="cat-filter px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"></select>
+                            <select id="t-assets-dept" onchange="renderTeacherAssets()" class="dept-filter px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"></select>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+                                    <tr>
+                                        <th class="px-4 py-3">รหัส</th>
+                                        <th class="px-4 py-3">ชื่อรายการ</th>
+                                        <th class="px-4 py-3">สถานที่/แผนก</th>
+                                        <th class="px-4 py-3 text-center">สถานะ</th>
+                                        <th class="px-4 py-3 text-center">ดำเนินการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="t-assets-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 12. TEACHER BORROW FORM -->
+                <section id="view-teacher-borrow" class="app-section hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 h-fit">
+                        <h3 class="font-bold text-navy-900 mb-4"><i class="fa-solid fa-file-signature text-teal-600 mr-2"></i>ยื่นคำขอเบิก-ยืมครุภัณฑ์</h3>
+                        <form id="teacher-borrow-form" onsubmit="handleTeacherBorrow(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">ชื่อรายการครุภัณฑ์ *</label>
+                                <input type="text" id="tb-item" required placeholder="ระบุชื่อครุภัณฑ์ที่ต้องการเบิก/ยืม"
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">จำนวน *</label>
+                                    <input type="number" id="tb-qty" required min="1" value="1"
+                                           class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">หน่วยนับ *</label>
+                                    <input type="text" id="tb-unit" required value="เครื่อง"
+                                           class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">วันที่ยืม *</label>
+                                    <input type="date" id="tb-start" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">กำหนดคืน *</label>
+                                    <input type="date" id="tb-end" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">เหตุผลการใช้งาน *</label>
+                                <textarea id="tb-reason" rows="2" required placeholder="ระบุวัตถุประสงค์ในการนำไปใช้งาน"
+                                          class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                            </div>
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold transition">
+                                ส่งคำขอเบิก-ยืม
+                            </button>
+                        </form>
+                    </div>
+                    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden h-fit">
+                        <div class="p-4 border-b border-slate-100">
+                            <h3 class="font-bold text-navy-900">สถานะคำขอของฉัน</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+                                    <tr>
+                                        <th class="px-4 py-3">รายการ</th>
+                                        <th class="px-4 py-3 text-center">จำนวน</th>
+                                        <th class="px-4 py-3">ยืม-คืน</th>
+                                        <th class="px-4 py-3 text-center">สถานะ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tb-list-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 13. TEACHER REPAIR FORM -->
+                <section id="view-teacher-repair" class="app-section hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 h-fit">
+                        <h3 class="font-bold text-navy-900 mb-4"><i class="fa-solid fa-screwdriver-wrench text-amber-500 mr-2"></i>แจ้งซ่อมครุภัณฑ์</h3>
+                        <form id="teacher-repair-form" onsubmit="handleTeacherRepair(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">รหัส / ชื่อครุภัณฑ์ *</label>
+                                <input type="text" id="tr-item" required placeholder="เช่น คร.69-0101 เครื่องคอมพิวเตอร์"
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">สถานที่ / ห้อง / แผนก *</label>
+                                <input type="text" id="tr-location" list="dept-datalist" required placeholder="ระบุสถานที่ตั้งครุภัณฑ์"
+                                       class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">อาการชำรุดเสียหาย *</label>
+                                <textarea id="tr-issue" rows="3" required placeholder="อธิบายอาการชำรุดที่พบ"
+                                          class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                            </div>
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold transition">
+                                ส่งรายการแจ้งซ่อม
+                            </button>
+                        </form>
+                    </div>
+                    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden h-fit">
+                        <div class="p-4 border-b border-slate-100">
+                            <h3 class="font-bold text-navy-900">ติดตามสถานะการซ่อมของฉัน</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+                                    <tr>
+                                        <th class="px-4 py-3">วันที่</th>
+                                        <th class="px-4 py-3">ครุภัณฑ์</th>
+                                        <th class="px-4 py-3">อาการ</th>
+                                        <th class="px-4 py-3 text-center">สถานะ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tr-list-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Shared Datalist for Departments & College Offices -->
+    <datalist id="dept-datalist"></datalist>
+
+    <!-- ==================== MODALS ==================== -->
+    <!-- Asset Add/Edit Modal -->
+    <div id="asset-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="asset-modal-title" class="font-bold text-navy-900">เพิ่มครุภัณฑ์ใหม่</h3>
+                <button onclick="closeModal('asset-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="asset-modal-form" onsubmit="handleSaveAsset(event)" class="p-5 space-y-3">
+                <input type="hidden" id="asset-edit-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">รหัสครุภัณฑ์ *</label>
+                        <input type="text" id="field-code" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">หมวดหมู่ *</label>
+                        <select id="field-category" required class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm">
+                            <option value="ครุภัณฑ์คอมพิวเตอร์">ครุภัณฑ์คอมพิวเตอร์</option>
+                            <option value="ครุภัณฑ์ไฟฟ้าและวิทยุ">ครุภัณฑ์ไฟฟ้าและวิทยุ</option>
+                            <option value="ครุภัณฑ์สำนักงาน">ครุภัณฑ์สำนักงาน</option>
+                            <option value="ครุภัณฑ์การศึกษา">ครุภัณฑ์การศึกษา</option>
+                            <option value="ครุภัณฑ์โรงงาน">ครุภัณฑ์โรงงาน</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อรายการ *</label>
+                    <input type="text" id="field-name" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">จำนวน *</label>
+                        <input type="number" id="field-qty" required min="1" value="1" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">หน่วยนับ *</label>
+                        <input type="text" id="field-unit" required value="เครื่อง" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ราคา/หน่วย *</label>
+                        <input type="number" id="field-price" required min="0" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">สถานะ *</label>
+                        <select id="field-status" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm">
+                            <option value="ใช้งานได้ดี">ใช้งานได้ดี</option>
+                            <option value="รอการตรวจสภาพ">รอการตรวจสภาพ</option>
+                            <option value="ชำรุด/รอจำหน่าย">ชำรุด/รอจำหน่าย</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">สถานที่ / แผนก *</label>
+                        <input type="text" id="field-location" list="dept-datalist" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                    </div>
+                </div>
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('asset-modal')" class="px-4 py-2 rounded-lg bg-slate-100 text-slate-600 text-sm font-medium">ยกเลิก</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold">บันทึกข้อมูล</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Disposal Modal -->
+    <div id="disposal-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="font-bold text-rose-600"><i class="fa-solid fa-file-circle-xmark mr-1.5"></i>บันทึกการจำหน่ายครุภัณฑ์</h3>
+                <button onclick="closeModal('disposal-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="disposal-form" onsubmit="handleConfirmDisposal(event)" class="p-5 space-y-3">
+                <input type="hidden" id="disp-asset-id">
+                <div class="p-3 rounded-xl bg-rose-50 text-rose-800 text-xs font-medium" id="disp-asset-label">-</div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">เลขที่เอกสาร *</label>
+                        <input type="text" id="disp-docno" required placeholder="จห.01/2569" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่จำหน่าย *</label>
+                        <input type="date" id="disp-date" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">วิธีการจำหน่าย *</label>
+                    <select id="disp-method" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm">
+                        <option value="ขายทอดตลาด">ขายทอดตลาด</option>
+                        <option value="แปรสภาพหรือทำลาย">แปรสภาพหรือทำลาย</option>
+                        <option value="โอนให้หน่วยงานอื่น">โอนให้หน่วยงานอื่น</option>
+                        <option value="แลกเปลี่ยน">แลกเปลี่ยน</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">เหตุผลการจำหน่าย *</label>
+                    <textarea id="disp-reason" rows="2" required placeholder="เช่น ชำรุดเสื่อมสภาพ ไม่คุ้มค่าซ่อม" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('disposal-modal')" class="px-4 py-2 rounded-lg bg-slate-100 text-slate-600 text-sm font-medium">ยกเลิก</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">ยืนยันจำหน่าย</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Import Excel/CSV Modal -->
+    <div id="import-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="font-bold text-navy-900"><i class="fa-solid fa-file-excel text-emerald-600 mr-2"></i>นำเข้าข้อมูลจากไฟล์ตาราง (Excel / CSV)</h3>
+                <button onclick="closeModal('import-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div id="drop-zone" onclick="document.getElementById('excel-file-input').click()"
+                     class="border-2 border-dashed border-slate-300 hover:border-teal-500 bg-slate-50 rounded-2xl p-8 text-center cursor-pointer transition">
+                    <i class="fa-solid fa-cloud-arrow-up text-4xl text-teal-600 mb-2"></i>
+                    <p class="font-semibold text-sm text-navy-900">คลิกเลือกไฟล์ หรือลากไฟล์มาวางที่นี่</p>
+                    <p class="text-xs text-slate-500 mt-1">รองรับไฟล์ .xlsx, .xls และ .csv</p>
+                    <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelFile(event)">
+                </div>
+
+                <div id="import-preview-wrap" class="hidden space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-emerald-700" id="import-count-label">อ่านพบ 0 รายการ</span>
+                        <button onclick="downloadExcelTemplate()" class="text-xs text-teal-600 hover:underline">ดาวน์โหลดไฟล์ต้นแบบ</button>
+                    </div>
+                    <div class="max-h-48 overflow-y-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-slate-100 text-slate-600 sticky top-0">
+                                <tr>
+                                    <th class="px-3 py-2">รหัส</th>
+                                    <th class="px-3 py-2">ชื่อรายการ</th>
+                                    <th class="px-3 py-2">หมวดหมู่</th>
+                                    <th class="px-3 py-2 text-center">จำนวน</th>
+                                    <th class="px-3 py-2">สถานะ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="import-preview-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between pt-2">
+                    <button type="button" onclick="downloadExcelTemplate()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+                        <i class="fa-solid fa-download mr-1"></i> ดาวน์โหลดไฟล์ต้นแบบ (.xlsx)
+                    </button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="closeModal('import-modal')" class="px-4 py-2 rounded-lg bg-slate-100 text-slate-600 text-sm">ยกเลิก</button>
+                        <button type="button" id="btn-confirm-import" onclick="confirmExcelImport()" disabled class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-sm font-semibold">
+                            ยืนยันนำเข้า
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[60] space-y-2"></div>
+
+    <script>
+        // ==================== CONSTANTS & SEED DATA ====================
+        const STORAGE_KEY = 'ntc_asset_system_v2';
+        const LOGO_STORAGE_KEY = 'ntc_custom_logo_v2';
+
+        const DEPARTMENT_GROUPS = [
+            {
+                group: 'สายช่างอุตสาหกรรมและเทคโนโลยี',
+                items: [
+                    'แผนกวิชาช่างยนต์',
+                    'แผนกวิชาช่างกลโรงงาน',
+                    'แผนกวิชาช่างเชื่อมโลหะ',
+                    'แผนกวิชาช่างไฟฟ้ากำลัง',
+                    'แผนกวิชาช่างอิเล็กทรอนิกส์',
+                    'แผนกวิชาช่างก่อสร้าง',
+                    'แผนกวิชาเทคโนโลยีสารสนเทศ'
+                ]
+            },
+            {
+                group: 'พาณิชยกรรม บริหารธุรกิจ และบริการ',
+                items: [
+                    'แผนกวิชาการบัญชี',
+                    'แผนกวิชาการขาย / การตลาด',
+                    'แผนกวิชาการเลขานุการ / การจัดการทั่วไป',
+                    'แผนกวิชาคอมพิวเตอร์ธุรกิจ (เทคโนโลยีธุรกิจดิจิทัล)',
+                    'แผนกวิชาการจัดการโลจิสติกส์',
+                    'แผนกวิชาการโรงแรมและการท่องเที่ยว',
+                    'แผนกวิชาช่างตัดผม'
+                ]
+            },
+            {
+                group: 'ศิลปกรรมและพื้นฐานวิชาชีพ',
+                items: [
+                    'แผนกวิชาศิลปกรรม',
+                    'แผนกวิชาเทคนิคพื้นฐาน',
+                    'แผนกวิชาสามัญสัมพันธ์'
+                ]
+            },
+            {
+                group: 'งานในฝ่ายต่าง ๆ ของวิทยาลัย',
+                items: [
+                    'ฝ่ายบริหารทรัพยากร (งานพัสดุ / การเงิน / บุคลากร)',
+                    'ฝ่ายวิชาการ (งานทะเบียน / วัดผล / หลักสูตร)',
+                    'ฝ่ายพัฒนากิจการนักเรียนนักศึกษา (งานกิจกรรม / แนะแนว / ปกครอง)',
+                    'ฝ่ายแผนงานและความร่วมมือ (งานวางแผน / ศูนย์ข้อมูล / ประกันคุณภาพ)'
+                ]
+            }
+        ];
+
+        const DEFAULT_USERS = [
+            { id: 'u1', name: 'นายวิชัย ดูแลระบบ', email: 'admin@ntc.ac.th', password: '1234', role: 'admin', dept: 'ฝ่ายแผนงานและความร่วมมือ (งานวางแผน / ศูนย์ข้อมูล / ประกันคุณภาพ)' },
+            { id: 'u2', name: 'นางสาวสุดา พัสดุดี', email: 'staff@ntc.ac.th', password: '1234', role: 'staff', dept: 'ฝ่ายบริหารทรัพยากร (งานพัสดุ / การเงิน / บุคลากร)' },
+            { id: 'u3', name: 'อาจารย์สมชาย ใจดี', email: 'teacher@ntc.ac.th', password: '1234', role: 'teacher', dept: 'แผนกวิชาเทคโนโลยีสารสนเทศ' }
+        ];
+
+        const DEFAULT_ASSETS = [
+            { id: 'a1', code: 'คร.69-0101', name: 'เครื่องคอมพิวเตอร์ตั้งโต๊ะ All-in-One', category: 'ครุภัณฑ์คอมพิวเตอร์', qty: 20, unit: 'เครื่อง', price: 24500, status: 'ใช้งานได้ดี', location: 'แผนกวิชาเทคโนโลยีสารสนเทศ', audited: true },
+            { id: 'a2', code: 'คร.69-0112', name: 'เครื่องโปรเจคเตอร์ Epson EB-E01', category: 'ครุภัณฑ์การศึกษา', qty: 8, unit: 'เครื่อง', price: 14900, status: 'ใช้งานได้ดี', location: 'แผนกวิชาคอมพิวเตอร์ธุรกิจ (เทคโนโลยีธุรกิจดิจิทัล)', audited: false },
+            { id: 'a3', code: 'คร.69-0125', name: 'เครื่องปรับอากาศแบบแยกส่วน 24,000 BTU', category: 'ครุภัณฑ์ไฟฟ้าและวิทยุ', qty: 4, unit: 'เครื่อง', price: 28000, status: 'รอการตรวจสภาพ', location: 'แผนกวิชาการบัญชี', audited: false },
+            { id: 'a4', code: 'คร.69-0138', name: 'ตู้เชื่อมไฟฟ้า Inverter 400A', category: 'ครุภัณฑ์โรงงาน', qty: 6, unit: 'เครื่อง', price: 18500, status: 'ใช้งานได้ดี', location: 'แผนกวิชาช่างเชื่อมโลหะ', audited: true },
+            { id: 'a5', code: 'คร.69-0144', name: 'เครื่องถ่ายเอกสารมัลติฟังก์ชัน (รุ่นเก่า)', category: 'ครุภัณฑ์สำนักงาน', qty: 1, unit: 'เครื่อง', price: 42000, status: 'ชำรุด/รอจำหน่าย', location: 'ฝ่ายบริหารทรัพยากร (งานพัสดุ / การเงิน / บุคลากร)', audited: true },
+            { id: 'a6', code: 'คร.69-0150', name: 'โต๊ะปฏิบัติการเขียนแบบ', category: 'ครุภัณฑ์การศึกษา', qty: 15, unit: 'ตัว', price: 3200, status: 'ใช้งานได้ดี', location: 'แผนกวิชาช่างก่อสร้าง', audited: false }
+        ];
+
+        const DEFAULT_BORROWS = [
+            { id: 'b1', date: '2026-12-18', userId: 'u3', userName: 'อาจารย์สมชาย ใจดี', dept: 'แผนกวิชาเทคโนโลยีสารสนเทศ', item: 'เครื่องโปรเจคเตอร์ Epson EB-E01', qty: 1, unit: 'เครื่อง', start: '2026-12-18', end: '2026-12-20', reason: 'ใช้สอนห้องปฏิบัติการ IT-302', status: 'รออนุมัติ' }
+        ];
+
+        const DEFAULT_REPAIRS = [
+            { id: 'r1', date: '2026-12-17', userId: 'u3', userName: 'อาจารย์สมชาย ใจดี', item: 'คร.69-0125 เครื่องปรับอากาศ', location: 'แผนกวิชาการบัญชี', issue: 'แอร์ไม่เย็น มีเสียงดังจากคอมเพรสเซอร์', status: 'รอดำเนินการ' }
+        ];
+
+        // ==================== STATE ====================
+        let users = [];
+        let assets = [];
+        let borrowRequests = [];
+        let repairRequests = [];
+        let disposals = [];
+        let currentUser = null;
+        let selectedRole = 'admin';
+        let currentSection = 'dashboard';
+        let statusChartInst = null;
+        let categoryChartInst = null;
+        let parsedImportRows = [];
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const data = JSON.parse(raw);
+                    users = data.users || [...DEFAULT_USERS];
+                    assets = data.assets || [...DEFAULT_ASSETS];
+                    borrowRequests = data.borrowRequests || [...DEFAULT_BORROWS];
+                    repairRequests = data.repairRequests || [...DEFAULT_REPAIRS];
+                    disposals = data.disposals || [];
+                    currentUser = data.currentUser || null;
+                } else {
+                    users = [...DEFAULT_USERS];
+                    assets = [...DEFAULT_ASSETS];
+                    borrowRequests = [...DEFAULT_BORROWS];
+                    repairRequests = [...DEFAULT_REPAIRS];
+                    disposals = [];
+                    currentUser = null;
+                    saveState();
+                }
+            } catch (e) {
+                users = [...DEFAULT_USERS];
+                assets = [...DEFAULT_ASSETS];
+                borrowRequests = [...DEFAULT_BORROWS];
+                repairRequests = [...DEFAULT_REPAIRS];
+                disposals = [];
+                currentUser = null;
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                users, assets, borrowRequests, repairRequests, disposals, currentUser
+            }));
+        }
+
+        // ==================== LOGO ====================
+        function initNtcLogo() {
+            const savedLogo = localStorage.getItem(LOGO_STORAGE_KEY);
+            if (savedLogo) {
+                document.querySelectorAll('.ntc-logo-img').forEach(img => { img.src = savedLogo; });
+            }
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const dataUrl = e.target.result;
+                try { localStorage.setItem(LOGO_STORAGE_KEY, dataUrl); } catch (_) {}
+                document.querySelectorAll('.ntc-logo-img').forEach(img => { img.src = dataUrl; });
+                showToast('เปลี่ยนรูปโลโก้วิทยาลัยเรียบร้อยแล้ว', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ==================== INIT ====================
+        window.onload = function () {
+            loadState();
+            initNtcLogo();
+            populateDepartmentControls();
+            selectAuthRole('admin');
+            const today = new Date().toISOString().split('T')[0];
+            const tbStart = document.getElementById('tb-start');
+            const tbEnd = document.getElementById('tb-end');
+            const dispDate = document.getElementById('disp-date');
+            if (tbStart) tbStart.value = today;
+            if (tbEnd) tbEnd.value = today;
+            if (dispDate) dispDate.value = today;
+
+            if (currentUser) {
+                enterApp();
+            } else {
+                showAuthView();
+            }
+        };
+
+        function showAuthView() {
+            document.getElementById('app-view').classList.add('hidden');
+            document.getElementById('auth-view').classList.remove('hidden');
+        }
+
+        function getRoleLabel(role) {
+            if (role === 'admin') return 'แอดมินระบบ';
+            if (role === 'staff') return 'เจ้าหน้าที่พัสดุ';
+            return 'อาจารย์/บุคลากร';
+        }
+
+        function populateDepartmentControls() {
+            const catOptions = ['<option value="">ทุกหมวดหมู่</option>', 'ครุภัณฑ์คอมพิวเตอร์', 'ครุภัณฑ์ไฟฟ้าและวิทยุ', 'ครุภัณฑ์สำนักงาน', 'ครุภัณฑ์การศึกษา', 'ครุภัณฑ์โรงงาน']
+                .map((c, i) => i === 0 ? c : `<option value="${c}">${c}</option>`).join('');
+            document.querySelectorAll('.cat-filter').forEach(el => { el.innerHTML = catOptions; });
+
+            const groupHtml = DEPARTMENT_GROUPS.map(g =>
+                `<optgroup label="${g.group}">` +
+                g.items.map(item => `<option value="${item}">${item}</option>`).join('') +
+                `</optgroup>`
+            ).join('');
+
+            document.querySelectorAll('.dept-select').forEach(el => { el.innerHTML = groupHtml; });
+            document.querySelectorAll('.dept-filter').forEach(el => {
+                el.innerHTML = `<option value="">ทุกแผนก / งานในฝ่าย</option>` + groupHtml;
+            });
+
+            const datalist = document.getElementById('dept-datalist');
+            if (datalist) {
+                datalist.innerHTML = DEPARTMENT_GROUPS.flatMap(g => g.items).map(item => `<option value="${item}">`).join('');
+            }
+        }
+
+        // ==================== AUTH ====================
+        function switchAuthTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+            document.getElementById('register-form').classList.toggle('hidden', isLogin);
+            document.getElementById('tab-login').className = isLogin
+                ? 'flex-1 py-2.5 text-sm font-semibold rounded-lg bg-white text-navy-900 shadow-sm transition'
+                : 'flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-500 hover:text-navy-900 transition';
+            document.getElementById('tab-register').className = !isLogin
+                ? 'flex-1 py-2.5 text-sm font-semibold rounded-lg bg-white text-navy-900 shadow-sm transition'
+                : 'flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-500 hover:text-navy-900 transition';
+        }
+
+        function selectAuthRole(role) {
+            selectedRole = role;
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                const active = btn.dataset.role === role;
+                btn.className = active
+                    ? 'role-btn py-2.5 px-2 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-700 text-xs sm:text-sm font-semibold flex flex-col items-center gap-1 transition'
+                    : 'role-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 text-xs sm:text-sm font-semibold flex flex-col items-center gap-1 transition';
+            });
+            const verifyBox = document.getElementById('reg-verify-fields');
+            const teacherBox = document.getElementById('reg-teacher-fields');
+            const codeLabel = document.getElementById('reg-code-label');
+            if (role === 'teacher') {
+                verifyBox.classList.add('hidden');
+                teacherBox.classList.remove('hidden');
+            } else {
+                verifyBox.classList.remove('hidden');
+                teacherBox.classList.add('hidden');
+                codeLabel.textContent = role === 'admin'
+                    ? 'รหัสยืนยันสิทธิ์ (สำหรับแอดมิน: VEC-ADMIN)'
+                    : 'รหัสยืนยันสิทธิ์ (สำหรับเจ้าหน้าที่พัสดุ: VEC-STAFF)';
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const pw = document.getElementById('login-password').value;
+            const user = users.find(u => u.email.toLowerCase() === email && u.password === pw);
+            if (!user) {
+                showToast('อีเมลหรือรหัสผ่านไม่ถูกต้อง', 'error');
+                return;
+            }
+            currentUser = user;
+            saveState();
+            enterApp();
+            showToast(`ยินดีต้อนรับ ${user.name}`, 'success');
+        }
+
+        function quickLogin(role) {
+            const user = users.find(u => u.role === role) || users[0];
+            currentUser = user;
+            saveState();
+            enterApp();
+            showToast(`เข้าสู่ระบบด่วนในฐานะ ${getRoleLabel(user.role)}`, 'success');
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const pw = document.getElementById('reg-password').value;
+            const pwc = document.getElementById('reg-password-confirm').value;
+
+            if (pw !== pwc) return showToast('รหัสผ่านยืนยันไม่ตรงกัน', 'error');
+            if (users.some(u => u.email.toLowerCase() === email)) return showToast('อีเมลนี้ถูกใช้งานแล้ว', 'error');
+
+            let dept = 'ฝ่ายบริหารทรัพยากร (งานพัสดุ / การเงิน / บุคลากร)';
+            if (selectedRole === 'admin' || selectedRole === 'staff') {
+                const code = document.getElementById('reg-verify-code').value.trim().toUpperCase();
+                const expected = selectedRole === 'admin' ? 'VEC-ADMIN' : 'VEC-STAFF';
+                if (code !== expected) return showToast(`รหัสยืนยันสิทธิ์ไม่ถูกต้อง (ใช้ ${expected})`, 'error');
+            } else {
+                dept = document.getElementById('reg-dept').value;
+            }
+
+            const newUser = { id: 'u' + Date.now(), name, email, password: pw, role: selectedRole, dept };
+            users.push(newUser);
+            currentUser = newUser;
+            saveState();
+            enterApp();
+            showToast('สมัครเข้าใช้งานสำเร็จ', 'success');
+        }
+
+        function logout() {
+            currentUser = null;
+            saveState();
+            showAuthView();
+            showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
+        }
+
+        // ==================== APP SHELL ====================
+        function enterApp() {
+            document.getElementById('auth-view').classList.add('hidden');
+            document.getElementById('app-view').classList.remove('hidden');
+
+            document.getElementById('header-user-name').textContent = currentUser.name;
+            document.getElementById('header-user-email').textContent = currentUser.email;
+            document.getElementById('header-user-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+            document.getElementById('sidebar-role-badge').textContent = getRoleLabel(currentUser.role);
+
+            renderSidebarNav();
+            if (currentUser.role === 'teacher') {
+                navigate('teacher-home');
+            } else {
+                navigate('dashboard');
+            }
+        }
+
+        function toggleSidebar(open) {
+            const sb = document.getElementById('sidebar');
+            const bd = document.getElementById('sidebar-backdrop');
+            if (open) {
+                sb.classList.remove('-translate-x-full');
+                bd.classList.remove('hidden');
+            } else {
+                sb.classList.add('-translate-x-full');
+                bd.classList.add('hidden');
+            }
+        }
+
+        function getBadges() {
+            const pendingBorrow = borrowRequests.filter(b => b.status === 'รออนุมัติ').length;
+            const pendingRepair = repairRequests.filter(r => r.status === 'รอดำเนินการ').length;
+            const pendingInspect = assets.filter(a => a.status === 'รอการตรวจสภาพ').length;
+            const pendingDispose = assets.filter(a => a.status === 'ชำรุด/รอจำหน่าย').length;
+            return { pendingBorrow, pendingRepair, pendingInspect, pendingDispose };
+        }
+
+        function renderSidebarNav() {
+            const nav = document.getElementById('sidebar-nav');
+            const badges = getBadges();
+            let items = [];
+
+            if (currentUser.role === 'teacher') {
+                items = [
+                    { id: 'teacher-home', icon: 'fa-house', label: 'หน้าหลักอาจารย์' },
+                    { id: 'teacher-assets', icon: 'fa-magnifying-glass', label: 'ตรวจสอบครุภัณฑ์' },
+                    { id: 'teacher-borrow', icon: 'fa-hand-holding-hand', label: 'ยื่นคำขอเบิก-ยืม' },
+                    { id: 'teacher-repair', icon: 'fa-screwdriver-wrench', label: 'แจ้งซ่อมครุภัณฑ์' },
+                ];
+            } else {
+                items = [
+                    { id: 'dashboard', icon: 'fa-chart-pie', label: 'หน้าหลัก (Dashboard)' },
+                    { id: 'assets', icon: 'fa-boxes-stacked', label: 'ทะเบียนครุภัณฑ์' },
+                    { id: 'borrow', icon: 'fa-hand-holding-hand', label: 'เบิก-จ่าย / ยืม-คืน', badge: badges.pendingBorrow, color: 'bg-sky-500' },
+                    { id: 'receive', icon: 'fa-box-open', label: 'รับเข้าพัสดุใหม่' },
+                    { id: 'inspection', icon: 'fa-stethoscope', label: 'รอการตรวจสภาพ', badge: badges.pendingInspect, color: 'bg-amber-500' },
+                    { id: 'audit', icon: 'fa-clipboard-check', label: 'ตรวจนับประจำปี' },
+                    { id: 'repairs', icon: 'fa-screwdriver-wrench', label: 'รายการแจ้งซ่อม', badge: badges.pendingRepair, color: 'bg-rose-500' },
+                    { id: 'disposal', icon: 'fa-trash-can-arrow-up', label: 'จำหน่ายครุภัณฑ์', badge: badges.pendingDispose, color: 'bg-rose-600' },
+                    { id: 'reports', icon: 'fa-file-lines', label: 'รายงานและสถิติ' },
+                ];
+            }
+
+            nav.innerHTML = items.map(it => {
+                const active = currentSection === it.id;
+                const badgeHtml = it.badge ? `<span class="ml-auto px-1.5 py-0.5 text-[10px] font-bold rounded-full ${it.color} text-white">${it.badge}</span>` : '';
+                return `
+                    <button onclick="navigate('${it.id}')"
+                            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${active ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'}">
+                        <i class="fa-solid ${it.icon} w-5 text-center"></i>
+                        <span class="truncate">${it.label}</span>
+                        ${badgeHtml}
+                    </button>`;
+            }).join('');
+
+            // Header bell badge
+            const totalNotif = currentUser.role === 'teacher' ? 0 : (badges.pendingBorrow + badges.pendingRepair + badges.pendingInspect);
+            const dot = document.getElementById('header-notif-dot');
+            dot.textContent = totalNotif;
+            dot.classList.toggle('hidden', totalNotif === 0);
+        }
+
+        function handleNotificationClick() {
+            if (currentUser.role === 'teacher') return;
+            const b = getBadges();
+            if (b.pendingBorrow > 0) navigate('borrow');
+            else if (b.pendingRepair > 0) navigate('repairs');
+            else if (b.pendingInspect > 0) navigate('inspection');
+            else showToast('ไม่มีรายการรอดำเนินการในขณะนี้', 'info');
+        }
+
+        const SECTION_TITLES = {
+            dashboard: 'หน้าหลัก (Dashboard)',
+            assets: 'ทะเบียนพัสดุ / ครุภัณฑ์',
+            borrow: 'เบิก-จ่าย / ยืม-คืนครุภัณฑ์',
+            receive: 'รับเข้าพัสดุใหม่',
+            inspection: 'รายการรอการตรวจสภาพ',
+            audit: 'ตรวจนับสภาพครุภัณฑ์ประจำปี',
+            repairs: 'รายการแจ้งซ่อมบำรุง',
+            disposal: 'จำหน่ายครุภัณฑ์ออกจากทะเบียน',
+            reports: 'รายงานและสถิติ',
+            'teacher-home': 'หน้าหลักอาจารย์ / บุคลากร',
+            'teacher-assets': 'ตรวจสอบทะเบียนครุภัณฑ์',
+            'teacher-borrow': 'ยื่นคำขอเบิก-ยืมครุภัณฑ์',
+            'teacher-repair': 'แจ้งซ่อมครุภัณฑ์'
+        };
+
+        function navigate(sectionId) {
+            currentSection = sectionId;
+            document.querySelectorAll('.app-section').forEach(s => s.classList.add('hidden'));
+            const target = document.getElementById('view-' + sectionId);
+            if (target) target.classList.remove('hidden');
+            document.getElementById('page-title').textContent = SECTION_TITLES[sectionId] || '';
+            toggleSidebar(false);
+            renderSidebarNav();
+
+            if (sectionId === 'dashboard') { renderDashboardStats(); renderCharts(); renderDashboardTable(); }
+            if (sectionId === 'assets') renderAssetsTable();
+            if (sectionId === 'borrow') renderBorrowTable();
+            if (sectionId === 'inspection') renderInspectionTable();
+            if (sectionId === 'audit') renderAuditTable();
+            if (sectionId === 'repairs') renderRepairsTable();
+            if (sectionId === 'disposal') renderDisposalTables();
+            if (sectionId === 'reports') renderReportsTable();
+            if (sectionId === 'teacher-home') renderTeacherHome();
+            if (sectionId === 'teacher-assets') renderTeacherAssets();
+            if (sectionId === 'teacher-borrow') renderTeacherBorrowList();
+            if (sectionId === 'teacher-repair') renderTeacherRepairList();
+        }
+
+        // ==================== RENDER HELPERS ====================
+        function statusBadge(status) {
+            if (status === 'ใช้งานได้ดี' || status === 'อนุมัติแล้ว' || status === 'คืนแล้ว' || status === 'ซ่อมเสร็จแล้ว')
+                return `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">${status}</span>`;
+            if (status === 'รอการตรวจสภาพ' || status === 'รออนุมัติ' || status === 'รอดำเนินการ' || status === 'กำลังซ่อม')
+                return `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">${status}</span>`;
+            return `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">${status}</span>`;
+        }
+
+        function formatMoney(n) {
+            return '฿' + Number(n || 0).toLocaleString('th-TH');
+        }
+
+        // ==================== ADMIN / STAFF VIEWS ====================
+        function renderDashboardStats() {
+            const totalUnits = assets.reduce((s, a) => s + Number(a.qty || 0), 0);
+            const totalVal = assets.reduce((s, a) => s + (Number(a.qty || 0) * Number(a.price || 0)), 0);
+            const b = getBadges();
+            document.getElementById('stat-total-assets').textContent = assets.length;
+            document.getElementById('stat-total-units').textContent = `${totalUnits.toLocaleString('th-TH')} หน่วยรวม`;
+            document.getElementById('stat-borrow-today').textContent = borrowRequests.length;
+            document.getElementById('stat-pending').textContent = b.pendingBorrow + b.pendingRepair + b.pendingInspect;
+            document.getElementById('stat-total-value').textContent = formatMoney(totalVal);
+        }
+
+        function renderCharts() {
+            const statusCounts = { 'ใช้งานได้ดี': 0, 'รอการตรวจสภาพ': 0, 'ชำรุด/รอจำหน่าย': 0 };
+            const catCounts = {};
+            assets.forEach(a => {
+                statusCounts[a.status] = (statusCounts[a.status] || 0) + 1;
+                catCounts[a.category] = (catCounts[a.category] || 0) + Number(a.qty || 0);
+            });
+
+            if (statusChartInst) statusChartInst.destroy();
+            statusChartInst = new Chart(document.getElementById('statusChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(statusCounts),
+                    datasets: [{
+                        data: Object.values(statusCounts),
+                        backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            if (categoryChartInst) categoryChartInst.destroy();
+            categoryChartInst = new Chart(document.getElementById('categoryChart'), {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(catCounts),
+                    datasets: [{
+                        label: 'จำนวนหน่วย',
+                        data: Object.values(catCounts),
+                        backgroundColor: '#0d9488',
+                        borderRadius: 6
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+            });
+        }
+
+        function renderDashboardTable() {
+            const q = document.getElementById('dash-search').value.toLowerCase();
+            const cat = document.getElementById('dash-filter-cat').value;
+            const st = document.getElementById('dash-filter-status').value;
+            const dept = document.getElementById('dash-filter-dept').value;
+
+            const filtered = assets.filter(a =>
+                (!q || a.code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q)) &&
+                (!cat || a.category === cat) &&
+                (!st || a.status === st) &&
+                (!dept || a.location === dept)
+            );
+
+            document.getElementById('dash-table-body').innerHTML = filtered.length
+                ? filtered.map(a => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-3 font-medium text-teal-700">${a.code}</td>
+                        <td class="px-4 py-3 font-medium">${a.name}</td>
+                        <td class="px-4 py-3 text-slate-500">${a.category}</td>
+                        <td class="px-4 py-3 text-center">${a.qty} ${a.unit}</td>
+                        <td class="px-4 py-3 text-right">${formatMoney(a.price)}</td>
+                        <td class="px-4 py-3 text-center">${statusBadge(a.status)}</td>
+                        <td class="px-4 py-3 text-xs text-slate-500">${a.location}</td>
+                    </tr>`).join('')
+                : `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">ไม่พบรายการครุภัณฑ์ที่ตรงกับเงื่อนไข</td></tr>`;
+        }
+
+        function renderAssetsTable() {
+            const q = document.getElementById('assets-search').value.toLowerCase();
+            const cat = document.getElementById('assets-filter-cat').value;
+            const dept = document.getElementById('assets-filter-dept').value;
+            const filtered = assets.filter(a =>
+                (!q || a.code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q) || a.location.toLowerCase().includes(q)) &&
+                (!cat || a.category === cat) &&
+                (!dept || a.location === dept)
+            );
+
+            document.getElementById('assets-table-body').innerHTML = filtered.length
+                ? filtered.map(a => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-3 font-medium text-teal-700">${a.code}</td>
+                        <td class="px-4 py-3 font-medium">${a.name}</td>
+                        <td class="px-4 py-3 text-slate-500">${a.category}</td>
+                        <td class="px-4 py-3 text-center">${a.qty} ${a.unit}</td>
+                        <td class="px-4 py-3 text-right">${formatMoney(a.price)}</td>
+                        <td class="px-4 py-3 text-center">${statusBadge(a.status)}</td>
+                        <td class="px-4 py-3 text-xs text-slate-500">${a.location}</td>
+                        <td class="px-4 py-3 text-center space-x-1 whitespace-nowrap">
+                            <button onclick="openAssetModal('${a.id}')" class="p-1.5 rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-100" title="แก้ไข"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteAsset('${a.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100" title="ลบ"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>`).join('')
+                : `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">ไม่มีข้อมูล</td></tr>`;
+        }
+
+        function openAssetModal(id = '') {
+            document.getElementById('asset-edit-id').value = id;
+            const title = document.getElementById('asset-modal-title');
+            if (id) {
+                const a = assets.find(x => x.id === id);
+                if (!a) return;
+                title.textContent = 'แก้ไขข้อมูลครุภัณฑ์';
+                document.getElementById('field-code').value = a.code;
+                document.getElementById('field-name').value = a.name;
+                document.getElementById('field-category').value = a.category;
+                document.getElementById('field-qty').value = a.qty;
+                document.getElementById('field-unit').value = a.unit;
+                document.getElementById('field-price').value = a.price;
+                document.getElementById('field-status').value = a.status;
+                document.getElementById('field-location').value = a.location;
+            } else {
+                title.textContent = 'เพิ่มครุภัณฑ์ใหม่';
+                document.getElementById('asset-modal-form').reset();
+            }
+            document.getElementById('asset-modal').classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function handleSaveAsset(e) {
+            e.preventDefault();
+            const id = document.getElementById('asset-edit-id').value;
+            const obj = {
+                id: id || 'a' + Date.now(),
+                code: document.getElementById('field-code').value.trim(),
+                name: document.getElementById('field-name').value.trim(),
+                category: document.getElementById('field-category').value,
+                qty: Number(document.getElementById('field-qty').value),
+                unit: document.getElementById('field-unit').value.trim(),
+                price: Number(document.getElementById('field-price').value),
+                status: document.getElementById('field-status').value,
+                location: document.getElementById('field-location').value.trim(),
+                audited: id ? (assets.find(x => x.id === id)?.audited || false) : false
+            };
+
+            if (id) {
+                const idx = assets.findIndex(x => x.id === id);
+                if (idx >= 0) assets[idx] = obj;
+                showToast('อัปเดตข้อมูลครุภัณฑ์เรียบร้อย', 'success');
+            } else {
+                assets.unshift(obj);
+                showToast('เพิ่มครุภัณฑ์ใหม่เรียบร้อย', 'success');
+            }
+            saveState();
+            closeModal('asset-modal');
+            navigate(currentSection);
+        }
+
+        function deleteAsset(id) {
+            assets = assets.filter(a => a.id !== id);
+            saveState();
+            showToast('ลบรายการครุภัณฑ์แล้ว', 'info');
+            renderAssetsTable();
+            renderSidebarNav();
+        }
+
+        function handleReceiveSubmit(e) {
+            e.preventDefault();
+            assets.unshift({
+                id: 'a' + Date.now(),
+                code: document.getElementById('rec-code').value.trim(),
+                category: document.getElementById('rec-category').value,
+                name: document.getElementById('rec-name').value.trim(),
+                qty: Number(document.getElementById('rec-qty').value),
+                unit: document.getElementById('rec-unit').value.trim(),
+                price: Number(document.getElementById('rec-price').value),
+                location: document.getElementById('rec-location').value.trim(),
+                status: 'ใช้งานได้ดี',
+                audited: false
+            });
+            saveState();
+            document.getElementById('receive-form').reset();
+            showToast('บันทึกรับเข้าพัสดุใหม่เรียบร้อยแล้ว', 'success');
+            renderSidebarNav();
+        }
+
+        function renderBorrowTable() {
+            document.getElementById('borrow-table-body').innerHTML = borrowRequests.length
+                ? borrowRequests.map(b => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-3 text-xs text-slate-500">${b.date}</td>
+                        <td class="px-4 py-3"><div class="font-medium">${b.userName}</div><div class="text-[11px] text-slate-500">${b.dept}</div></td>
+                        <td class="px-4 py-3">${b.item}</td>
+                        <td class="px-4 py-3 text-center">${b.qty} ${b.unit}</td>
+                        <td class="px-4 py-3 text-xs">${b.start} ถึง ${b.end}</td>
+                        <td class="px-4 py-3 text-center">${statusBadge(b.status)}</td>
+                        <td class="px-4 py-3 text-center whitespace-nowrap space-x-1">
+                            ${b.status === 'รออนุมัติ' ? `
+                                <button onclick="updateBorrowStatus('${b.id}','อนุมัติแล้ว')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs">อนุมัติ</button>
+                                <button onclick="updateBorrowStatus('${b.id}','ไม่อนุมัติ')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs">ไม่อนุมัติ</button>
+                            ` : b.status === 'อนุมัติแล้ว' ? `
+                                <button onclick="updateBorrowStatus('${b.id}','คืนแล้ว')" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs">บันทึกคืน</button>
+                            ` : '-'}
+                        </td>
+                    </tr>`).join('')
+                : `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">ไม่มีคำขอเบิก-ยืม</td></tr>`;
+        }
+
+        function updateBorrowStatus(id, status) {
+            const b = borrowRequests.find(x => x.id === id);
+            if (b) b.status = status;
+            saveState();
+            showToast(`อัปเดตสถานะเป็น "${status}" แล้ว`, 'success');
+            renderBorrowTable();
+            renderSidebarNav();
+        }
+
+        function renderInspectionTable() {
+            const list = assets.filter(a => a.status === 'รอการตรวจสภาพ');
+            document.getElementById('inspection-table-body').innerHTML = list.length
+                ? list.map(a => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-3 font-medium text-teal-700">${a.code}</td>
+                        <td class="px-4 py-3">${a.name}</td>
+                        <td class="px-4 py-3 text-xs text-slate-500">${a.location}</td>
+                        <td class="px-4 py-3 text-center">${a.qty} ${a.unit}</td>
+                        <td class="px-4 py-3 text-center space-x-2">
+                            <button onclick="setAssetStatus('${a.id}','ใช้งานได้ดี')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold">ใช้งานได้ดี</button>
+                            <button onclick="setAssetStatus('${a.id}','ชำรุด/รอจำหน่าย')" class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-semibold">ชำรุด/รอจำหน่าย</button>
+                        </td>
+                    </tr>`).join('')
+                : `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">ไม่มีรายการรอการตรวจสภาพ</td></tr>`;
+        }
+
+        function setAssetStatus(id, status) {
+            const a = assets.find(x => x.id === id);
+            if (a) { a.status = status; a.audited = true; }
+            saveState();
+            showToast(`อัปเดตสถานะเป็น "${status}" แล้ว`, 'success');
+            navigate(currentSection);
+        }
+
+        function renderAuditTable() {
+            const done = assets.filter(a => a.audited).length;
+            const pct = assets.length ? Math.round((done / assets.length) * 100) : 0;
+            document.getElementById('audit-progress-text').textContent = `${pct}% (${done}/${assets.length})`;
+            document.getElementById('audit-progress-bar').style.width = `${pct}%`;
+
+            document.getElementById('audit-table-body').innerHTML = assets.map(a => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-medium text-teal-700">${a.code}</td>
+                    <td class="px-4 py-3">${a.name}</td>
+                    <td class="px-4 py-3 text-xs text-slate-500">${a.location}</td>
+                    <td class="px-4 py-3 text-center">
+                        <select onchange="setAssetStatus('${a.id}', this.value)" class="px-2 py-1 rounded-lg border border-slate-300 text-xs bg-white">
+                            <option value="ใช้งานได้ดี" ${a.status === 'ใช้งานได้ดี' ? 'selected' : ''}>ใช้งานได้ดี</option>
+                            <option value="รอการตรวจสภาพ" ${a.status === 'รอการตรวจสภาพ' ? 'selected' : ''}>รอการตรวจสภาพ</option>
+                            <option value="ชำรุด/รอจำหน่าย" ${a.status === 'ชำรุด/รอจำหน่าย' ? 'selected' : ''}>ชำรุด/รอจำหน่าย</option>
+                        </select>
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                        <button onclick="toggleAudited('${a.id}')" class="px-3 py-1 rounded-full text-xs font-semibold ${a.audited ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+                            ${a.audited ? '<i class="fa-solid fa-check mr-1"></i>ตรวจแล้ว' : 'ยังไม่ตรวจ'}
+                        </button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        function toggleAudited(id) {
+            const a = assets.find(x => x.id === id);
+            if (a) a.audited = !a.audited;
+            saveState();
+            renderAuditTable();
+        }
+
+        function renderRepairsTable() {
+            document.getElementById('repairs-table-body').innerHTML = repairRequests.length
+                ? repairRequests.map(r => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-3 text-xs text-slate-500">${r.date}</td>
+                        <td class="px-4 py-3">${r.userName}</td>
+                        <td class="px-4 py-3 font-medium">${r.item}</td>
+                        <td class="px-4 py-3 text-xs">${r.issue}</td>
+                        <td class="px-4 py-3 text-xs text-slate-500">${r.location}</td>
+                        <td class="px-4 py-3 text-center">
+                            <select onchange="updateRepairStatus('${r.id}', this.value)" class="px-2 py-1 rounded-lg border border-slate-300 text-xs bg-white">
+                                <option value="รอดำเนินการ" ${r.status === 'รอดำเนินการ' ? 'selected' : ''}>รอดำเนินการ</option>
+                                <option value="กำลังซ่อม" ${r.status === 'กำลังซ่อม' ? 'selected' : ''}>กำลังซ่อม</option>
+                                <option value="ซ่อมเสร็จแล้ว" ${r.status === 'ซ่อมเสร็จแล้ว' ? 'selected' : ''}>ซ่อมเสร็จแล้ว</option>
+                            </select>
+                        </td>
+                    </tr>`).join('')
+                : `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">ไม่มีรายการแจ้งซ่อม</td></tr>`;
+        }
+
+        function updateRepairStatus(id, status) {
+            const r = repairRequests.find(x => x.id === id);
+            if (r) r.status = status;
+            saveState();
+            showToast(`อัปเดตสถานะซ่อมเป็น "${status}"`, 'success');
+            renderSidebarNav();
+        }
+
+        function renderDisposalTables() {
+            const pending = assets.filter(a => a.status === 'ชำรุด/รอจำหน่าย');
+            document.getElementById('disposal-pending-body').innerHTML = pending.length
+                ? pending.map(a => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-3 font-medium text-rose-700">${a.code}</td>
+                        <td class="px-4 py-3">${a.name}</td>
+                        <td class="px-4 py-3 text-xs text-slate-500">${a.location}</td>
+                        <td class="px-4 py-3 text-right">${formatMoney(a.qty * a.price)}</td>
+                        <td class="px-4 py-3 text-center">
+                            <button onclick="openDisposalModal('${a.id}')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">
+                                ดำเนินการจำหน่าย
+                            </button>
+                        </td>
+                    </tr>`).join('')
+                : `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">ไม่มีรายการรอจำหน่าย</td></tr>`;
+
+            document.getElementById('disposal-history-body').innerHTML = disposals.length
+                ? disposals.map(d => `
+                    <tr>
+                        <td class="px-4 py-3 font-medium">${d.docNo}</td>
+                        <td class="px-4 py-3 text-xs">${d.date}</td>
+                        <td class="px-4 py-3">${d.code} - ${d.name}</td>
+                        <td class="px-4 py-3">${d.method}</td>
+                        <td class="px-4 py-3 text-xs text-slate-500">${d.reason}</td>
+                    </tr>`).join('')
+                : `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">ยังไม่มีประวัติการจำหน่าย</td></tr>`;
+        }
+
+        function openDisposalModal(assetId) {
+            const a = assets.find(x => x.id === assetId);
+            if (!a) return;
+            document.getElementById('disp-asset-id').value = a.id;
+            document.getElementById('disp-asset-label').textContent = `รายการที่จะจำหน่าย: ${a.code} — ${a.name} (${a.qty} ${a.unit})`;
+            document.getElementById('disposal-modal').classList.remove('hidden');
+        }
+
+        function handleConfirmDisposal(e) {
+            e.preventDefault();
+            const id = document.getElementById('disp-asset-id').value;
+            const a = assets.find(x => x.id === id);
+            if (!a) return;
+            disposals.unshift({
+                id: 'd' + Date.now(),
+                docNo: document.getElementById('disp-docno').value.trim(),
+                date: document.getElementById('disp-date').value,
+                code: a.code,
+                name: a.name,
+                method: document.getElementById('disp-method').value,
+                reason: document.getElementById('disp-reason').value.trim()
+            });
+            assets = assets.filter(x => x.id !== id);
+            saveState();
+            closeModal('disposal-modal');
+            document.getElementById('disposal-form').reset();
+            showToast('จำหน่ายครุภัณฑ์ออกจากทะเบียนเรียบร้อยแล้ว', 'success');
+            renderDisposalTables();
+            renderSidebarNav();
+        }
+
+        function renderReportsTable() {
+            const groups = {};
+            assets.forEach(a => {
+                if (!groups[a.category]) groups[a.category] = { count: 0, units: 0, value: 0 };
+                groups[a.category].count += 1;
+                groups[a.category].units += Number(a.qty || 0);
+                groups[a.category].value += Number(a.qty || 0) * Number(a.price || 0);
+            });
+            let totalCount = 0, totalUnits = 0, totalValue = 0;
+            const rows = Object.entries(groups).map(([cat, g]) => {
+                totalCount += g.count; totalUnits += g.units; totalValue += g.value;
+                return `
+                    <tr>
+                        <td class="px-4 py-3 font-medium">${cat}</td>
+                        <td class="px-4 py-3 text-center">${g.count}</td>
+                        <td class="px-4 py-3 text-center">${g.units}</td>
+                        <td class="px-4 py-3 text-right">${formatMoney(g.value)}</td>
+                    </tr>`;
+            }).join('');
+            document.getElementById('reports-table-body').innerHTML = rows + `
+                <tr class="bg-slate-100 font-bold">
+                    <td class="px-4 py-3">รวมทั้งหมด</td>
+                    <td class="px-4 py-3 text-center">${totalCount}</td>
+                    <td class="px-4 py-3 text-center">${totalUnits}</td>
+                    <td class="px-4 py-3 text-right">${formatMoney(totalValue)}</td>
+                </tr>`;
+        }
+
+        // ==================== TEACHER VIEWS ====================
+        function renderTeacherHome() {
+            document.getElementById('t-stat-ready').textContent = assets.filter(a => a.status === 'ใช้งานได้ดี').length;
+            const myBorrows = borrowRequests.filter(b => b.userId === currentUser.id);
+            const myRepairs = repairRequests.filter(r => r.userId === currentUser.id);
+            document.getElementById('t-stat-borrow').textContent = myBorrows.length;
+            document.getElementById('t-stat-repair').textContent = myRepairs.length;
+
+            document.getElementById('t-home-borrow-body').innerHTML = myBorrows.length
+                ? myBorrows.map(b => `
+                    <tr>
+                        <td class="px-4 py-3 text-xs">${b.date}</td>
+                        <td class="px-4 py-3 font-medium">${b.item}</td>
+                        <td class="px-4 py-3 text-center">${b.qty} ${b.unit}</td>
+                        <td class="px-4 py-3 text-center">${statusBadge(b.status)}</td>
+                    </tr>`).join('')
+                : `<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">ยังไม่มีประวัติคำขอเบิก-ยืม</td></tr>`;
+        }
+
+        function renderTeacherAssets() {
+            const q = document.getElementById('t-assets-search').value.toLowerCase();
+            const cat = document.getElementById('t-assets-cat').value;
+            const dept = document.getElementById('t-assets-dept').value;
+            const list = assets.filter(a =>
+                (!q || a.code.toLowerCase().includes(q) || a.name.toLowerCase().includes(q)) &&
+                (!cat || a.category === cat) &&
+                (!dept || a.location === dept)
+            );
+            document.getElementById('t-assets-body').innerHTML = list.map(a => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-medium text-teal-700">${a.code}</td>
+                    <td class="px-4 py-3">${a.name}</td>
+                    <td class="px-4 py-3 text-xs text-slate-500">${a.location}</td>
+                    <td class="px-4 py-3 text-center">${statusBadge(a.status)}</td>
+                    <td class="px-4 py-3 text-center space-x-1 whitespace-nowrap">
+                        <button onclick="quickTeacherBorrow('${a.name.replace(/'/g, '')}', '${a.unit}')" class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 text-xs font-semibold hover:bg-teal-100">ขอเบิก/ยืม</button>
+                        <button onclick="quickTeacherRepair('${a.code} ${a.name.replace(/'/g, '')}', '${a.location.replace(/'/g, '')}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-semibold hover:bg-amber-100">แจ้งซ่อม</button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        function quickTeacherBorrow(name, unit) {
+            navigate('teacher-borrow');
+            document.getElementById('tb-item').value = name;
+            document.getElementById('tb-unit').value = unit;
+        }
+
+        function quickTeacherRepair(item, loc) {
+            navigate('teacher-repair');
+            document.getElementById('tr-item').value = item;
+            document.getElementById('tr-location').value = loc;
+        }
+
+        function handleTeacherBorrow(e) {
+            e.preventDefault();
+            borrowRequests.unshift({
+                id: 'b' + Date.now(),
+                date: new Date().toISOString().split('T')[0],
+                userId: currentUser.id,
+                userName: currentUser.name,
+                dept: currentUser.dept,
+                item: document.getElementById('tb-item').value.trim(),
+                qty: Number(document.getElementById('tb-qty').value),
+                unit: document.getElementById('tb-unit').value.trim(),
+                start: document.getElementById('tb-start').value,
+                end: document.getElementById('tb-end').value,
+                reason: document.getElementById('tb-reason').value.trim(),
+                status: 'รออนุมัติ'
+            });
+            saveState();
+            document.getElementById('teacher-borrow-form').reset();
+            showToast('ส่งคำขอเบิก-ยืมเรียบร้อยแล้ว', 'success');
+            renderTeacherBorrowList();
+        }
+
+        function renderTeacherBorrowList() {
+            const list = borrowRequests.filter(b => b.userId === currentUser.id);
+            document.getElementById('tb-list-body').innerHTML = list.length
+                ? list.map(b => `
+                    <tr>
+                        <td class="px-4 py-3 font-medium">${b.item}</td>
+                        <td class="px-4 py-3 text-center">${b.qty} ${b.unit}</td>
+                        <td class="px-4 py-3 text-xs">${b.start} - ${b.end}</td>
+                        <td class="px-4 py-3 text-center">${statusBadge(b.status)}</td>
+                    </tr>`).join('')
+                : `<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">ไม่มีคำขอ</td></tr>`;
+        }
+
+        function handleTeacherRepair(e) {
+            e.preventDefault();
+            repairRequests.unshift({
+                id: 'r' + Date.now(),
+                date: new Date().toISOString().split('T')[0],
+                userId: currentUser.id,
+                userName: currentUser.name,
+                item: document.getElementById('tr-item').value.trim(),
+                location: document.getElementById('tr-location').value.trim(),
+                issue: document.getElementById('tr-issue').value.trim(),
+                status: 'รอดำเนินการ'
+            });
+            saveState();
+            document.getElementById('teacher-repair-form').reset();
+            showToast('ส่งรายการแจ้งซ่อมเรียบร้อยแล้ว', 'success');
+            renderTeacherRepairList();
+        }
+
+        function renderTeacherRepairList() {
+            const list = repairRequests.filter(r => r.userId === currentUser.id);
+            document.getElementById('tr-list-body').innerHTML = list.length
+                ? list.map(r => `
+                    <tr>
+                        <td class="px-4 py-3 text-xs">${r.date}</td>
+                        <td class="px-4 py-3 font-medium">${r.item}</td>
+                        <td class="px-4 py-3 text-xs">${r.issue}</td>
+                        <td class="px-4 py-3 text-center">${statusBadge(r.status)}</td>
+                    </tr>`).join('')
+                : `<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">ไม่มีรายการแจ้งซ่อม</td></tr>`;
+        }
+
+        // ==================== EXCEL / CSV IMPORT ====================
+        function openImportModal() {
+            parsedImportRows = [];
+            document.getElementById('import-preview-wrap').classList.add('hidden');
+            document.getElementById('btn-confirm-import').disabled = true;
+            document.getElementById('excel-file-input').value = '';
+            document.getElementById('import-modal').classList.remove('hidden');
+        }
+
+        function downloadExcelTemplate() {
+            const sample = [
+                { 'รหัสครุภัณฑ์': 'คร.69-0901', 'ชื่อรายการ': 'เครื่องพิมพ์เลเซอร์ขาวดำ', 'หมวดหมู่': 'ครุภัณฑ์คอมพิวเตอร์', 'จำนวน': 2, 'หน่วยนับ': 'เครื่อง', 'ราคาต่อหน่วย': 6500, 'สถานะ': 'ใช้งานได้ดี', 'สถานที่จัดเก็บ': 'แผนกวิชาเทคโนโลยีสารสนเทศ' }
+            ];
+            const ws = XLSX.utils.json_to_sheet(sample);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Template');
+            XLSX.writeFile(wb, 'ntc_assets_template.xlsx');
+        }
+
+        function normalizeStatus(raw) {
+            const s = String(raw || '');
+            if (s.includes('ชำรุด') || s.includes('จำหน่าย')) return 'ชำรุด/รอจำหน่าย';
+            if (s.includes('ตรวจ')) return 'รอการตรวจสภาพ';
+            return 'ใช้งานได้ดี';
+        }
+
+        function handleExcelFile(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                    const sheet = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(sheet);
+                    parsedImportRows = rows.map((r, i) => ({
+                        id: 'imp' + Date.now() + '_' + i,
+                        code: String(r['รหัสครุภัณฑ์'] || r['code'] || `คร.IMP-${i + 1}`),
+                        name: String(r['ชื่อรายการ'] || r['name'] || 'รายการนำเข้า'),
+                        category: String(r['หมวดหมู่'] || r['category'] || 'ครุภัณฑ์สำนักงาน'),
+                        qty: Number(r['จำนวน'] || r['qty'] || 1),
+                        unit: String(r['หน่วยนับ'] || r['unit'] || 'หน่วย'),
+                        price: Number(r['ราคาต่อหน่วย'] || r['price'] || 0),
+                        status: normalizeStatus(r['สถานะ'] || r['status']),
+                        location: String(r['สถานที่จัดเก็บ'] || r['location'] || 'งานพัสดุ'),
+                        audited: false
+                    }));
+
+                    document.getElementById('import-count-label').textContent = `อ่านพบ ${parsedImportRows.length} รายการ`;
+                    document.getElementById('import-preview-body').innerHTML = parsedImportRows.slice(0, 10).map(a => `
+                        <tr>
+                            <td class="px-3 py-1.5">${a.code}</td>
+                            <td class="px-3 py-1.5">${a.name}</td>
+                            <td class="px-3 py-1.5">${a.category}</td>
+                            <td class="px-3 py-1.5 text-center">${a.qty}</td>
+                            <td class="px-3 py-1.5">${a.status}</td>
+                        </tr>`).join('');
+                    document.getElementById('import-preview-wrap').classList.remove('hidden');
+                    document.getElementById('btn-confirm-import').disabled = parsedImportRows.length === 0;
+                } catch (err) {
+                    showToast('ไม่สามารถอ่านไฟล์ตารางได้', 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function confirmExcelImport() {
+            if (!parsedImportRows.length) return;
+            assets = [...parsedImportRows, ...assets];
+            saveState();
+            closeModal('import-modal');
+            showToast(`นำเข้าครุภัณฑ์สำเร็จ ${parsedImportRows.length} รายการ`, 'success');
+            navigate(currentSection);
+        }
+
+        // ==================== TOAST ====================
+        function showToast(msg, type = 'info') {
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-navy-900 text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+            el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info'}"></i><span>${msg}</span>`;
+            document.getElementById('toast-container').appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
+        }
+    </script>
+</body>
+</html>
